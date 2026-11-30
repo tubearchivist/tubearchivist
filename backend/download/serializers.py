@@ -67,7 +67,7 @@ class AddDownloadItemSerializer(serializers.Serializer):
     """serialize single item to add"""
 
     youtube_id = serializers.CharField()
-    status = serializers.ChoiceField(choices=["pending", "ignore-force"])
+    status = serializers.ChoiceField(choices=["pending"])
 
 
 class AddToDownloadListSerializer(serializers.Serializer):
@@ -106,9 +106,7 @@ class BulkUpdateDowloadDataSerializer(serializers.Serializer):
 class DownloadQueueItemUpdateSerializer(serializers.Serializer):
     """update single download queue item"""
 
-    status = serializers.ChoiceField(
-        choices=["pending", "ignore", "ignore-force", "priority"]
-    )
+    status = serializers.ChoiceField(choices=["pending", "ignore", "priority"])
 
 
 class DownloadAggBucketSerializer(serializers.Serializer):
