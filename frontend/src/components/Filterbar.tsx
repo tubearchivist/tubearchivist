@@ -332,7 +332,8 @@ const Filterbar = ({
                   setShowActionConfirm(false);
                   setConfirmActionLabel(undefined);
                   setSelectedAction(null);
-                }}/>
+                }}
+              />
             </div>
           ) : (
             <>
