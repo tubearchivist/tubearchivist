@@ -76,7 +76,7 @@ class VideoApiListView(ApiBaseView):
         request=VideoDeleteListSerializer(),
         responses={
             204: OpenApiResponse(description="videos deleted"),
-        }
+        },
     )
     def delete(self, request):
         """delete video list"""
@@ -139,7 +139,7 @@ class VideoApiView(ApiBaseView):
             404: OpenApiResponse(
                 ErrorResponseSerializer(), description="video not found"
             ),
-        }
+        },
     )
     def delete(self, request, video_id):
         """delete video"""
