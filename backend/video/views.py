@@ -8,10 +8,13 @@ from common.views_base import AdminWriteOnly, ApiBaseView
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from playlist.src.index import YoutubePlaylist
 from rest_framework.response import Response
+from task.tasks import extrac_dl
 from video.serializers import (
     CommentItemSerializer,
     PlayerSerializer,
     PlaylistNavItemSerializer,
+    VideoDeleteListSerializer,
+    VideoDeleteQuerySerializer,
     VideoListQuerySerializer,
     VideoListSerializer,
     VideoProgressUpdateSerializer,
@@ -32,9 +35,14 @@ class VideoApiListView(ApiBaseView):
     - order:enum=asc|desc
     - type:enum=videos|streams|shorts
     - height:int=px
+    DELETE: delete list of videos
+    params:
+    - ignore:bool=true|false, add deleted videos to the ignore list
+    body: {"data": [{"youtube_id": "<video-id>"}]}
     """
 
     search_base = "ta_video/_search/"
+    permission_classes = [AdminWriteOnly]
 
     @extend_schema(
         parameters=[VideoListQuerySerializer()],
@@ -62,6 +70,40 @@ class VideoApiListView(ApiBaseView):
         response_serializer = VideoListSerializer(self.response)
 
         return Response(response_serializer.data)
+
+    @extend_schema(
+        parameters=[VideoDeleteQuerySerializer()],
+        request=VideoDeleteListSerializer(),
+        responses={
+            204: OpenApiResponse(description="videos deleted"),
+        },
+    )
+    def delete(self, request):
+        """delete video list"""
+        query_serializer = VideoDeleteQuerySerializer(
+            data=request.query_params
+        )
+        query_serializer.is_valid(raise_exception=True)
+        data_serializer = VideoDeleteListSerializer(data=request.data)
+        data_serializer.is_valid(raise_exception=True)
+        ids = [i["youtube_id"] for i in data_serializer.validated_data["data"]]
+        ignore = query_serializer.validated_data["ignore"]
+        not_found = []
+
+        for video_id in ids:
+            try:
+                YoutubeVideo(video_id).delete_media_file()
+            except FileNotFoundError:
+                # other exceptions break def without 'ignore'ing
+                not_found.append(video_id)
+
+        if ignore:
+            extrac_dl.delay(" ".join(ids), status="ignore")
+
+        if not_found:
+            print(f"bulk delete: not found, skipped {not_found}")
+
+        return Response(status=204)
 
 
 class VideoApiView(ApiBaseView):
@@ -91,19 +133,33 @@ class VideoApiView(ApiBaseView):
         return Response(serializer.data)
 
     @extend_schema(
+        parameters=[VideoDeleteQuerySerializer()],
         responses={
             204: OpenApiResponse(description="video deleted"),
             404: OpenApiResponse(
                 ErrorResponseSerializer(), description="video not found"
             ),
-        }
+        },
     )
     def delete(self, request, video_id):
-        # pylint: disable=unused-argument
         """delete video"""
+        query_serializer = VideoDeleteQuerySerializer(
+            data=request.query_params
+        )
+        query_serializer.is_valid(raise_exception=True)
+        ignore = query_serializer.validated_data["ignore"]
+        not_found = False
+
         try:
             YoutubeVideo(video_id).delete_media_file()
         except FileNotFoundError:
+            # other exceptions break def without 'ignore'ing
+            not_found = True
+
+        if ignore:
+            extrac_dl.delay(video_id, status="ignore")
+
+        if not_found:
             error = ErrorResponseSerializer({"error": "video not found"})
             return Response(error.data, status=404)
 
