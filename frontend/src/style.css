@@ -544,6 +544,16 @@ textarea {
   max-width: 1500px;
   margin: 0 auto;
   display: block;
+  border-radius: 0px;
+}
+
+.videojs-player-skin > .video-controls {
+  border-radius: 0px;
+  inset-inline: unset;
+  min-width: 100%;
+  bottom: 0;
+  backdrop-filter: none;
+  background-color: var(--accent-font-dark);
 }
 
 .player-title img {
