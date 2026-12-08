@@ -510,8 +510,8 @@ textarea {
 .video-main.theater-mode .videojs-player-skin {
   max-height: 95vh;
   max-width: 95vw;
-  width: auto;
-  height: auto;
+  width: 100%;
+  height: 100%;
 }
 
 .video-player {
@@ -943,7 +943,7 @@ video:-webkit-full-screen {
   background: rgba(0, 0, 0, 0.5);
 }
 
-.video-main video {
+.video-main:not(.theater-mode) video {
   max-height: 70vh;
   margin-bottom: 1rem;
 }
