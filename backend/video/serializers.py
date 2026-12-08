@@ -144,6 +144,24 @@ class VideoListQuerySerializer(serializers.Serializer):
     height = serializers.IntegerField(required=False)
 
 
+class VideoDeleteQuerySerializer(serializers.Serializer):
+    """delete video query"""
+
+    ignore = serializers.BooleanField(required=False, default=False)
+
+
+class VideoDeleteItemSerializer(serializers.Serializer):
+    """serialize single video to delete"""
+
+    youtube_id = serializers.CharField()
+
+
+class VideoDeleteListSerializer(serializers.Serializer):
+    """serialize bulk video delete body"""
+
+    data = VideoDeleteItemSerializer(many=True, allow_empty=False)
+
+
 class CommentItemSerializer(serializers.Serializer):
     """serialize comment item"""
 
