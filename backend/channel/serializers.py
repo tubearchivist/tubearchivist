@@ -49,7 +49,8 @@ class ChannelSerializer(serializers.Serializer):
         child=serializers.CharField(), required=False
     )
     channel_tabs = serializers.ListField(
-        child=serializers.ChoiceField(VideoTypeEnum.values_known())
+        child=serializers.ChoiceField(VideoTypeEnum.values_known()),
+        default=list,
     )
     _index = serializers.CharField(required=False)
     _score = serializers.IntegerField(required=False)

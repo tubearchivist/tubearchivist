@@ -145,6 +145,7 @@ class YoutubeChannel(YouTubeItem):
             "channel_id": self.youtube_id,
             "channel_subscribed": False,
             "channel_tags": [],
+            "channel_tabs": VideoTypeEnum.values_known(),
         }
 
     def get_channel_art(self):
