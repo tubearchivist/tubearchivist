@@ -264,7 +264,10 @@ const VideoPlayer = ({
       return;
     }
 
-    const tracks = [...videoRef.current.textTracks];
+    // don't toggle storyboard here
+    const tracks = [...videoRef.current.textTracks].filter(
+      track => track.kind === 'subtitles' || track.kind === 'captions',
+    );
 
     if (tracks.length === 0) {
       return;
@@ -437,6 +440,12 @@ const VideoPlayer = ({
                   id="video-source"
                 />
                 {videoSubtitles && <Subtitles subtitles={videoSubtitles} />}
+                <track
+                  kind="metadata"
+                  label="thumbnails"
+                  src={`${getApiUrl()}/api/video/${videoId}/storyboard.vtt`}
+                  default
+                />
               </VideoJsVideo>
             </VideoSkin>
           </VideoJsPlayer>

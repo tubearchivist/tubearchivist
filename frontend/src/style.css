@@ -556,6 +556,10 @@ textarea {
   background-color: var(--accent-font-dark);
 }
 
+.videojs-player-skin .media-slider-thumbnail {
+  --media-popup-radius: 0;
+}
+
 .player-title img {
   width: 30px;
   margin: 10px 10px 10px 0;
