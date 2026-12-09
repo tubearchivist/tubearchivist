@@ -357,9 +357,9 @@ class StoryboardBase(ApiBaseView):
 
     WIDTH = 160
     HEIGHT = 90
-    COLUMNS = 10
-    ROWS = 10
-    MIN_INTERVAL = 5
+    COLUMNS = 15
+    ROWS = 15
+    MIN_INTERVAL = 3
 
     @property
     def max_frames(self) -> int:
@@ -520,9 +520,9 @@ class StoryboardImage(StoryboardBase):
         return HttpResponse(
             image,
             content_type="image/jpeg",
-            headers={
-                "Cache-Control": "private, max-age=86400",
-            },
+            # headers={
+            #     "Cache-Control": "private, max-age=86400",
+            # },
         )
 
 
@@ -547,7 +547,7 @@ class StoryboardVttView(StoryboardBase):
         return HttpResponse(
             vtt,
             content_type="text/vtt; charset=utf-8",
-            headers={
-                "Cache-Control": "private, max-age=86400",
-            },
+            # headers={
+            #     "Cache-Control": "private, max-age=86400",
+            # },
         )
