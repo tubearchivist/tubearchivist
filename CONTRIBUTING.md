@@ -174,6 +174,14 @@ DJANGO_DEBUG=True
 
 Then look at the container startup script `run.sh`, make sure all needed migrations and startup checks ran. To start the dev backend server from the same folder as `manage.py` run:
 
+Run once after install or dependency update:
+
+```bash
+python manage.py collectstatic --noinput
+```
+
+then start the server with:
+
 ```bash
 uvicorn config.asgi:application --reload
 ```
