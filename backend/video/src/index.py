@@ -328,6 +328,17 @@ class YoutubeVideo(YouTubeItem, YoutubeSubtitle):
             self.json_data["youtube_id"] + ".mp4",
         )
 
+    def get_file_path(self):
+        """get filepath on filesystem of video"""
+        if not self.json_data or not self.json_data.get("media_url"):
+            raise ValueError("file path not available")
+
+        video_base = EnvironmentSettings.MEDIA_DIR
+        media_url = self.json_data.get("media_url")
+        file_path = os.path.join(video_base, media_url)
+
+        return file_path
+
     def delete_media_file(self):
         """delete video file, meta data"""
         print(f"{self.youtube_id}: delete video")
@@ -335,13 +346,11 @@ class YoutubeVideo(YouTubeItem, YoutubeSubtitle):
         if not self.json_data:
             raise FileNotFoundError
 
-        video_base = EnvironmentSettings.MEDIA_DIR
-        media_url = self.json_data.get("media_url")
-        file_path = os.path.join(video_base, media_url)
+        file_path = self.get_file_path()
         try:
             os.remove(file_path)
         except FileNotFoundError:
-            print(f"{self.youtube_id}: failed {media_url}, continue.")
+            print(f"{self.youtube_id}: failed {file_path}, continue.")
 
         self.del_in_playlists()
         self.del_in_es()
@@ -460,9 +469,7 @@ class YoutubeVideo(YouTubeItem, YoutubeSubtitle):
     def _embed_text_data(self):
         """embed text metadata"""
         print(f"{self.youtube_id}: embed metadata")
-        video_base = EnvironmentSettings.MEDIA_DIR
-        media_url = self.json_data.get("media_url")
-        file_path = os.path.join(video_base, media_url)
+        file_path = self.get_file_path()
         if not os.path.exists(file_path):
             print(f"{self.youtube_id}: skip embed, file not found")
             return
