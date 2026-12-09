@@ -547,6 +547,10 @@ textarea {
   border-radius: 0px;
 }
 
+.video-player .videojs-player-skin > video {
+  max-height: inherit;
+}
+
 .videojs-player-skin > .video-controls {
   border-radius: 0px;
   inset-inline: unset;
