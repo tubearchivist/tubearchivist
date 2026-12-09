@@ -245,6 +245,7 @@ textarea {
   display: block;
   height: 30px;
   text-align: center;
+  margin: 10px 0;
 }
 
 .footer {

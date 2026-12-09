@@ -208,6 +208,7 @@ const Video = () => {
 
       <VideoPlayer
         video={video}
+        appSettings={appSettingsConfig}
         sponsorBlock={sponsorBlock}
         autoplay={playlistAutoplay}
         seekToTimestamp={seekToTimestamp}

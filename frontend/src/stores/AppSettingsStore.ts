@@ -26,6 +26,7 @@ export const useAppSettingsStore = create<AppSettingsState>(set => ({
       subtitle: null,
       subtitle_source: null,
       subtitle_index: false,
+      enable_trickplay: false,
       comment_max: null,
       comment_sort: 'asc',
       cookie_import: false,

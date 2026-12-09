@@ -20,6 +20,7 @@ import {
   VideoSkin,
 } from '@videojs/react/video';
 import '@videojs/react/video/skin.css';
+import { AppSettingsConfigType } from '../api/loader/loadAppsettingsConfig';
 
 const VIDEO_PLAYBACK_SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3];
 
@@ -114,6 +115,7 @@ const handleTimeUpdate =
 
 type VideoPlayerProps = {
   video: VideoResponseType;
+  appSettings: AppSettingsConfigType;
   sponsorBlock?: SponsorBlockType;
   embed?: boolean;
   autoplay?: boolean;
@@ -125,6 +127,7 @@ type VideoPlayerProps = {
 
 const VideoPlayer = ({
   video,
+  appSettings,
   sponsorBlock,
   embed,
   autoplay = false,
@@ -440,12 +443,14 @@ const VideoPlayer = ({
                   id="video-source"
                 />
                 {videoSubtitles && <Subtitles subtitles={videoSubtitles} />}
-                <track
-                  kind="metadata"
-                  label="thumbnails"
-                  src={`${getApiUrl()}/api/video/${videoId}/storyboard.vtt`}
-                  default
-                />
+                {appSettings.downloads.enable_trickplay && (
+                  <track
+                    kind="metadata"
+                    label="thumbnails"
+                    src={`${getApiUrl()}/api/video/${videoId}/storyboard.vtt`}
+                    default
+                  />
+                )}
               </VideoJsVideo>
             </VideoSkin>
           </VideoJsPlayer>

@@ -38,6 +38,7 @@ class DownloadsConfigType(TypedDict):
     subtitle: str | None
     subtitle_source: Literal["user", "auto"] | None
     subtitle_index: bool
+    enable_trickplay: bool
     comment_max: str | None
     comment_sort: Literal["top", "new"] | None
     cookie_import: bool
@@ -87,6 +88,7 @@ class AppConfig:
             "subtitle": None,
             "subtitle_source": None,
             "subtitle_index": False,
+            "enable_trickplay": False,
             "comment_max": None,
             "comment_sort": "top",
             "cookie_import": False,

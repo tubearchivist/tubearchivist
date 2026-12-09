@@ -17,6 +17,7 @@ import updateCookie from '../api/actions/updateCookie';
 import loadCookie, { CookieStateType } from '../api/loader/loadCookie';
 import deleteCookie from '../api/actions/deleteCookie';
 import validateCookie from '../api/actions/validateCookie';
+import { useAppSettingsStore } from '../stores/AppSettingsStore';
 import { useUserConfigStore } from '../stores/UserConfigStore';
 import MembershipAppsettings from '../components/MembershipAppsettings';
 
@@ -29,6 +30,7 @@ type SettingsApplicationReponses = {
 
 const SettingsApplication = () => {
   const { userConfig } = useUserConfigStore();
+  const setAppSettingsConfig = useAppSettingsStore(state => state.setAppSettingsConfig);
   const [response, setResponse] = useState<SettingsApplicationReponses>();
   const [refresh, setRefresh] = useState(false);
   const [visibleSnapshotCount, setVisibleSnapshotCount] = useState(10);
@@ -61,6 +63,9 @@ const SettingsApplication = () => {
   const [subtitleLang, setSubtitleLang] = useState<string | null>(null);
   const [subtitleSource, setSubtitleSource] = useState<string | null>(null);
   const [indexSubtitles, setIndexSubtitles] = useState(false);
+
+  // Trickplay
+  const [trickplayEnabled, setTrickplayEnabled] = useState(false);
 
   // Comments
   const [commentsMax, setCommentsMax] = useState<string | null>(null);
@@ -118,6 +123,9 @@ const SettingsApplication = () => {
     setSubtitleSource(appSettingsConfigData?.downloads.subtitle_source || null);
     setIndexSubtitles(appSettingsConfigData?.downloads.subtitle_index || false);
 
+    // Trickplay
+    setTrickplayEnabled(appSettingsConfigData?.downloads.enable_trickplay ?? false);
+
     // Comments
     setCommentsMax(appSettingsConfigData?.downloads.comment_max || null);
     setCommentsSort(appSettingsConfigData?.downloads.comment_sort || '');
@@ -147,7 +155,12 @@ const SettingsApplication = () => {
   ) => {
     const [group, key] = configKey.split('.');
     const updatedConfig = { [group]: { [key]: configValue } } as Partial<AppSettingsConfigType>;
-    await updateAppsettingsConfig(updatedConfig);
+    const { data: savedConfig, status } = await updateAppsettingsConfig(updatedConfig);
+
+    if (status === 200 && savedConfig) {
+      setAppSettingsConfig(savedConfig);
+    }
+
     setRefresh(true);
   };
 
@@ -597,6 +610,28 @@ const SettingsApplication = () => {
                   </div>
                 </>
               )}
+            </div>
+            <div className="info-box-item">
+              <h2 id="trickplay">Trickplay</h2>
+              {userConfig.show_help_text && (
+                <div className="help-text">
+                  <p>Enable thumbnail on video track hover</p>
+                  <ul>
+                    <li>Is generated on demand.</li>
+                    <li>Not recommended on low end hardware</li>
+                  </ul>
+                </div>
+              )}
+              <div className="settings-box-wrapper">
+                <div>
+                  <p>Show seek thumbnails</p>
+                </div>
+                <ToggleConfig
+                  name="downloads.enable_trickplay"
+                  value={trickplayEnabled}
+                  updateCallback={handleUpdateConfig}
+                />
+              </div>
             </div>
             <div className="info-box-item">
               <h2 id="comments">Comments</h2>

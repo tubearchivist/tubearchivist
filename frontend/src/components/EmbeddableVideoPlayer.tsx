@@ -106,6 +106,7 @@ const EmbeddableVideoPlayer = ({ videoId }: EmbeddableVideoPlayerProps) => {
         <div className="video-player">
           <VideoPlayer
             video={videoResponseData}
+            appSettings={appSettingsConfig}
             sponsorBlock={sponsorblock}
             embed={true}
             autoplay={true}
