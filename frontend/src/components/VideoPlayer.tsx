@@ -1,4 +1,5 @@
 import updateVideoProgressById from '../api/actions/updateVideoProgressById';
+import { VideoChapter } from '../pages/Home';
 import { SponsorBlockSegmentType, SponsorBlockType } from '../pages/Video';
 import {
   Dispatch,
@@ -14,6 +15,7 @@ import { useSearchParams } from 'react-router-dom';
 import getApiUrl from '../configuration/getApiUrl';
 import { useKeyPress } from '../functions/useKeypressHook';
 import { VideoResponseType } from '../api/loader/loadVideoById';
+import { useCreateTextTrack } from '@videojs/react';
 import {
   Video as VideoJsVideo,
   VideoPlayer as VideoJsPlayer,
@@ -62,6 +64,12 @@ const Subtitles = ({ subtitles }: SubtitlesProp) => {
       />
     );
   });
+};
+
+const Chapters = ({ chapters }: { chapters: VideoChapter[] }) => {
+  useCreateTextTrack({ kind: 'chapters', cues: chapters });
+
+  return null;
 };
 
 const handleTimeUpdate =
@@ -390,6 +398,9 @@ const VideoPlayer = ({
       >
         <div className={embed ? '' : `video-main ${isTheaterMode ? 'theater-mode' : ''}`}>
           <VideoJsPlayer poster={`${getApiUrl()}${videoThumbUrl}`}>
+            {video.chapters && video.chapters.length > 0 && (
+              <Chapters key={videoId} chapters={video.chapters} />
+            )}
             <VideoSkin className="videojs-player-skin">
               <VideoJsVideo
                 ref={videoRef}

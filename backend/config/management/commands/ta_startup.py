@@ -62,6 +62,7 @@ class Command(BaseCommand):
         self._mig_fix_channel_art_types()
         self._mig_fix_channel_description()
         self._mig_fix_video_description()
+        self._mig_add_video_chapters()
 
     @property
     def skip_migrations(self) -> bool:
@@ -428,6 +429,24 @@ class Command(BaseCommand):
         else:
             noop_msg = "    no items needed updating"
             self.stdout.write(self.style.SUCCESS(noop_msg))
+
+    def _mig_add_video_chapters(self) -> None:
+        """migrate from v0.6.1 to v0.6.2, add empty chapters array"""
+        self._run_migration(
+            index_name="ta_video",
+            desc="populate add empty chapter default",
+            query={"bool": {"must_not": [{"exists": {"field": "chapters"}}]}},
+            script={
+                "source": """
+                    if (ctx._source.chapters == null) {
+                        ctx._source.chapters = [];
+                    } else {
+                        ctx.op = 'noop';
+                    }
+                """,
+                "lang": "painless",
+            },
+        )
 
     def _run_migration(
         self, index_name: str, desc: str, query: dict, script: dict

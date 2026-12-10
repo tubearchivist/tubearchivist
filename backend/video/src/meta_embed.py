@@ -19,8 +19,8 @@ from playlist.serializers import PlaylistSerializer
 from playlist.src.index import YoutubePlaylist
 from video.serializers import (
     CommentsSerializer,
+    EmbeddedVideoSerializer,
     SubtitleFragmentSerializer,
-    VideoSerializer,
 )
 from video.src.comments import Comments
 from video.src.index import YoutubeVideo
@@ -170,8 +170,10 @@ class IndexFromEmbed:
         """index video"""
         video_data = json_embed["video"]
         video_data.pop("channel")
+        if video_data.get("chapters") is None:
+            video_data["chapters"] = []
 
-        serializer = VideoSerializer(data=video_data)
+        serializer = EmbeddedVideoSerializer(data=video_data)
         is_valid = serializer.is_valid()
         if not is_valid:
             err = serializer.errors

@@ -217,6 +217,7 @@ class YoutubeVideo(YouTubeItem, YoutubeSubtitle):
             "vid_thumb_url": self.youtube_meta["thumbnail"],
             "vid_type": self.video_type.value,
             "youtube_id": self.youtube_id,
+            "chapters": self.youtube_meta.get("chapters") or [],
         }
 
         if description := self.youtube_meta.get("description"):
