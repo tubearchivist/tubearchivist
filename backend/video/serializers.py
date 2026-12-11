@@ -90,6 +90,19 @@ class SubtitleItemSerializer(serializers.Serializer):
     url = serializers.URLField(allow_null=True)
 
 
+class ChapterItemSerializer(serializers.Serializer):
+    """serialize chapter item"""
+
+    startTime = serializers.IntegerField(source="start_time")
+    endTime = serializers.IntegerField(source="end_time")
+    text = serializers.SerializerMethodField()
+
+    @staticmethod
+    def get_text(chapter: dict) -> str:
+        """Return the title as cue text."""
+        return chapter.get("title") or ""
+
+
 class VideoSerializer(serializers.Serializer):
     """serialize video item"""
 
@@ -116,8 +129,25 @@ class VideoSerializer(serializers.Serializer):
     vid_thumb_url = serializers.CharField()
     vid_type = serializers.ChoiceField(choices=VideoTypeEnum.values_known())
     youtube_id = serializers.CharField()
+    chapters = ChapterItemSerializer(many=True, default=list)
     _index = serializers.CharField(required=False)
     _score = serializers.FloatField(required=False)
+
+
+class EmbeddedChapterSerializer(serializers.Serializer):
+    """Validate chapters in their stored yt-dlp format."""
+
+    start_time = serializers.FloatField()
+    end_time = serializers.FloatField()
+    title = serializers.CharField(
+        allow_blank=True, allow_null=True, default=None, trim_whitespace=False
+    )
+
+
+class EmbeddedVideoSerializer(VideoSerializer):
+    """Validate embedded video metadata before restoring it to the index."""
+
+    chapters = EmbeddedChapterSerializer(many=True, default=list)
 
 
 class VideoListSerializer(serializers.Serializer):
@@ -142,6 +172,24 @@ class VideoListQuerySerializer(serializers.Serializer):
     )
     page = serializers.IntegerField(required=False)
     height = serializers.IntegerField(required=False)
+
+
+class VideoDeleteQuerySerializer(serializers.Serializer):
+    """delete video query"""
+
+    ignore = serializers.BooleanField(required=False, default=False)
+
+
+class VideoDeleteItemSerializer(serializers.Serializer):
+    """serialize single video to delete"""
+
+    youtube_id = serializers.CharField()
+
+
+class VideoDeleteListSerializer(serializers.Serializer):
+    """serialize bulk video delete body"""
+
+    data = VideoDeleteItemSerializer(many=True, allow_empty=False)
 
 
 class CommentItemSerializer(serializers.Serializer):

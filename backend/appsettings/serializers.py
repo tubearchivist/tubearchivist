@@ -48,6 +48,7 @@ class AppConfigDownloadsSerializer(
     subtitle_source = serializers.ChoiceField(
         choices=["auto", "user"], allow_null=True
     )
+    enable_trickplay = serializers.BooleanField()
     subtitle_index = serializers.BooleanField()
     comment_max = serializers.CharField(allow_null=True)
     comment_sort = serializers.ChoiceField(

@@ -19,6 +19,7 @@ export type AppSettingsConfigType = {
     subtitle: string | null;
     subtitle_source: string | null;
     subtitle_index: boolean;
+    enable_trickplay: boolean;
     comment_max: string | null;
     comment_sort: string;
     cookie_import: boolean;

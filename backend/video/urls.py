@@ -30,4 +30,14 @@ urlpatterns = [
         views.VideoSimilarView.as_view(),
         name="api-video-similar",
     ),
+    path(
+        "<slug:video_id>/storyboard/",
+        views.StoryboardImage.as_view(),
+        name="api-video-storyboard",
+    ),
+    path(
+        "<slug:video_id>/storyboard.vtt",
+        views.StoryboardVttView.as_view(),
+        name="api-video-storyboard-vtt",
+    ),
 ]

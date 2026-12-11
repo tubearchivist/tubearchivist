@@ -212,7 +212,7 @@ class DownloadApiView(ApiBaseView):
     """
 
     search_base = "ta_download/_doc/"
-    valid_status = ["pending", "ignore", "ignore-force", "priority"]
+    valid_status = ["pending", "ignore", "priority"]
     permission_classes = [AdminOnly]
 
     @extend_schema(
@@ -260,10 +260,6 @@ class DownloadApiView(ApiBaseView):
         data_serializer.is_valid(raise_exception=True)
         validated_data = data_serializer.validated_data
         item_status = validated_data["status"]
-
-        if item_status == "ignore-force":
-            extrac_dl.delay(video_id, status="ignore")
-            return Response(data_serializer.data)
 
         _, status_code = PendingInteract(video_id).get_item()
         if status_code == 404:

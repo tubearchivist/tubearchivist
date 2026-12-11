@@ -260,6 +260,19 @@
                     "type": "date",
                     "format": "epoch_second||strict_date_optional_time"
                 },
+                "chapters": {
+                    "properties": {
+                        "start_time": {
+                            "type": "long"
+                        },
+                        "end_time": {
+                            "type": "long"
+                        },
+                        "title": {
+                            "type": "text"
+                        }
+                    }
+                },
                 "sponsorblock": {
                     "properties": {
                         "has_unlocked": {

@@ -2,7 +2,7 @@
 ipython==9.19.1
 pre-commit==4.7.0
 pylint-django==2.8.0
-pylint==4.1.4
+pylint==4.1.5
 pytest-django==4.14.0
 pytest==9.2.0
 python-dotenv==1.2.4

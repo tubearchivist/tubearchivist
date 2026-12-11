@@ -1,4 +1,5 @@
 import updateVideoProgressById from '../api/actions/updateVideoProgressById';
+import { VideoChapter } from '../pages/Home';
 import { SponsorBlockSegmentType, SponsorBlockType } from '../pages/Video';
 import {
   Dispatch,
@@ -14,6 +15,14 @@ import { useSearchParams } from 'react-router-dom';
 import getApiUrl from '../configuration/getApiUrl';
 import { useKeyPress } from '../functions/useKeypressHook';
 import { VideoResponseType } from '../api/loader/loadVideoById';
+import { useCreateTextTrack } from '@videojs/react';
+import {
+  Video as VideoJsVideo,
+  VideoPlayer as VideoJsPlayer,
+  VideoSkin,
+} from '@videojs/react/video';
+import '@videojs/react/video/skin.css';
+import { AppSettingsConfigType } from '../api/loader/loadAppsettingsConfig';
 
 const VIDEO_PLAYBACK_SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3];
 
@@ -55,6 +64,12 @@ const Subtitles = ({ subtitles }: SubtitlesProp) => {
       />
     );
   });
+};
+
+const Chapters = ({ chapters }: { chapters: VideoChapter[] }) => {
+  useCreateTextTrack({ kind: 'chapters', cues: chapters });
+
+  return null;
 };
 
 const handleTimeUpdate =
@@ -108,6 +123,7 @@ const handleTimeUpdate =
 
 type VideoPlayerProps = {
   video: VideoResponseType;
+  appSettings: AppSettingsConfigType;
   sponsorBlock?: SponsorBlockType;
   embed?: boolean;
   autoplay?: boolean;
@@ -119,6 +135,7 @@ type VideoPlayerProps = {
 
 const VideoPlayer = ({
   video,
+  appSettings,
   sponsorBlock,
   embed,
   autoplay = false,
@@ -258,7 +275,10 @@ const VideoPlayer = ({
       return;
     }
 
-    const tracks = [...videoRef.current.textTracks];
+    // don't toggle storyboard here
+    const tracks = [...videoRef.current.textTracks].filter(
+      track => track.kind === 'subtitles' || track.kind === 'captions',
+    );
 
     if (tracks.length === 0) {
       return;
@@ -377,58 +397,74 @@ const VideoPlayer = ({
         className={embed ? '' : `player-wrapper ${isTheaterMode ? 'theater-mode' : ''}`}
       >
         <div className={embed ? '' : `video-main ${isTheaterMode ? 'theater-mode' : ''}`}>
-          <video
-            ref={videoRef}
-            key={`${getApiUrl()}${videoUrl}`}
-            poster={`${getApiUrl()}${videoThumbUrl}`}
-            onVolumeChange={(videoTag: VideoTag) => {
-              localStorage.setItem('playerVolume', videoTag.currentTarget.volume.toString());
-            }}
-            onRateChange={(videoTag: VideoTag) => {
-              localStorage.setItem('playerSpeed', videoTag.currentTarget.playbackRate.toString());
-            }}
-            onLoadStart={(videoTag: VideoTag) => {
-              videoTag.currentTarget.volume = volumeFromStorage;
-              videoTag.currentTarget.playbackRate = Number(playBackSpeedFromStorage ?? 1);
-            }}
-            onTimeUpdate={handleTimeUpdate(
-              videoId,
-              watched,
-              sponsorBlock,
-              setSkippedSegments,
-              onWatchStateChanged,
+          <VideoJsPlayer poster={`${getApiUrl()}${videoThumbUrl}`}>
+            {video.chapters && video.chapters.length > 0 && (
+              <Chapters key={videoId} chapters={video.chapters} />
             )}
-            onPause={async (videoTag: VideoTag) => {
-              const currentTime = Number(videoTag.currentTarget.currentTime);
+            <VideoSkin className="videojs-player-skin">
+              <VideoJsVideo
+                ref={videoRef}
+                key={`${getApiUrl()}${videoUrl}`}
+                onVolumeChange={(videoTag: VideoTag) => {
+                  localStorage.setItem('playerVolume', videoTag.currentTarget.volume.toString());
+                }}
+                onRateChange={(videoTag: VideoTag) => {
+                  localStorage.setItem(
+                    'playerSpeed',
+                    videoTag.currentTarget.playbackRate.toString(),
+                  );
+                }}
+                onLoadStart={(videoTag: VideoTag) => {
+                  videoTag.currentTarget.volume = volumeFromStorage;
+                  videoTag.currentTarget.playbackRate = Number(playBackSpeedFromStorage ?? 1);
+                }}
+                onTimeUpdate={handleTimeUpdate(
+                  videoId,
+                  watched,
+                  sponsorBlock,
+                  setSkippedSegments,
+                  onWatchStateChanged,
+                )}
+                onPause={async (videoTag: VideoTag) => {
+                  const currentTime = Number(videoTag.currentTarget.currentTime);
 
-              if (currentTime < 10 || currentTime > duration * 0.95) return;
+                  if (currentTime < 10 || currentTime > duration * 0.95) return;
 
-              await updateVideoProgressById({
-                youtubeId: videoId,
-                currentProgress: currentTime,
-              });
-            }}
-            onEnded={handleVideoEnd(videoId, watched)}
-            onKeyDown={e => {
-              if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-                e.preventDefault();
-              }
-            }}
-            autoPlay={autoplay}
-            controls
-            width="100%"
-            playsInline
-            id="video-item"
-            muted={isMuted}
-            crossOrigin="use-credentials"
-          >
-            <source
-              src={`${getApiUrl()}${videoUrl}#t=${videoSrcProgress}`}
-              type="video/mp4"
-              id="video-source"
-            />
-            {videoSubtitles && <Subtitles subtitles={videoSubtitles} />}
-          </video>
+                  await updateVideoProgressById({
+                    youtubeId: videoId,
+                    currentProgress: currentTime,
+                  });
+                }}
+                onEnded={handleVideoEnd(videoId, watched)}
+                onKeyDown={e => {
+                  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                    e.preventDefault();
+                  }
+                }}
+                autoPlay={autoplay}
+                width="100%"
+                playsInline
+                id="video-item"
+                muted={isMuted}
+                crossOrigin="use-credentials"
+              >
+                <source
+                  src={`${getApiUrl()}${videoUrl}#t=${videoSrcProgress}`}
+                  type="video/mp4"
+                  id="video-source"
+                />
+                {videoSubtitles && <Subtitles subtitles={videoSubtitles} />}
+                {appSettings.downloads.enable_trickplay && (
+                  <track
+                    kind="metadata"
+                    label="thumbnails"
+                    src={`${getApiUrl()}/api/video/${videoId}/storyboard.vtt`}
+                    default
+                  />
+                )}
+              </VideoJsVideo>
+            </VideoSkin>
+          </VideoJsPlayer>
         </div>
       </div>
 

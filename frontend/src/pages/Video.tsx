@@ -38,7 +38,6 @@ import useIsAdmin from '../functions/useIsAdmin';
 import ToggleConfig from '../components/ToggleConfig';
 import { PlaylistType } from '../api/loader/loadPlaylistById';
 import { useAppSettingsStore } from '../stores/AppSettingsStore';
-import updateDownloadQueueStatusById from '../api/actions/updateDownloadQueueStatusById';
 import { FileSizeUnits } from '../api/actions/updateUserConfig';
 import { useUserConfigStore } from '../stores/UserConfigStore';
 import NotFound from './NotFound';
@@ -209,6 +208,7 @@ const Video = () => {
 
       <VideoPlayer
         video={video}
+        appSettings={appSettingsConfig}
         sponsorBlock={sponsorBlock}
         autoplay={playlistAutoplay}
         seekToTimestamp={seekToTimestamp}
@@ -378,8 +378,7 @@ const Video = () => {
                         label="Delete and Ignore"
                         className="danger-button"
                         onClick={async () => {
-                          await deleteVideo(videoId);
-                          await updateDownloadQueueStatusById(videoId, 'ignore-force');
+                          await deleteVideo(videoId, true);
                           navigate(Routes.Channel(video.channel.channel_id));
                         }}
                       />

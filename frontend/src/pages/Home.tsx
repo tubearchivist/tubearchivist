@@ -58,10 +58,17 @@ export type Subtitles = {
   media_url: string;
 };
 
+export type VideoChapter = {
+  startTime: number;
+  endTime: number;
+  text: string;
+};
+
 export type VideoType = {
   active: boolean;
   category: string[];
   channel: ChannelType;
+  chapters?: VideoChapter[];
   date_downloaded: number;
   description: string;
   comment_count?: number;
@@ -206,6 +213,7 @@ const Home = () => {
           viewStyle={ViewStyleNames.Home as ViewStyleNamesType}
           hideWatched={HideWatchedName.Home as HideWatchedType}
           showTypeFilter={true}
+          refreshVideoList={setRefreshVideoList}
         />
       </div>
 
