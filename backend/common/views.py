@@ -139,6 +139,7 @@ class WatchedView(ApiBaseView):
         validated_data = data_serializer.validated_data
         youtube_id = validated_data.get("id")
         is_watched = validated_data.get("is_watched")
+        watched_date = validated_data.get("watched_date")
 
         if not youtube_id or is_watched is None:
             error = ErrorResponseSerializer(
@@ -146,7 +147,9 @@ class WatchedView(ApiBaseView):
             )
             return Response(error.data, status=400)
 
-        WatchState(youtube_id, is_watched, request.user.id).change()
+        WatchState(
+            youtube_id, is_watched, request.user.id, watched_date
+        ).change()
         return Response(data_serializer.data)
 
 
