@@ -1409,9 +1409,6 @@ video:-webkit-full-screen {
     height: unset;
     padding: 20px 0;
   }
-  .video-player video {
-    width: 90%;
-  }
   .info-box-3,
   .info-box-4 {
     grid-template-columns: 1fr;
