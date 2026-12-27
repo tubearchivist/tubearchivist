@@ -17,10 +17,7 @@ RUN npm run build:deploy
 
 WORKDIR /
 
-# Update pip's bundled trust store for all Python stages
-FROM python:3.14.8-slim-trixie AS python-base
-
-RUN pip install --no-cache-dir --upgrade 'pip>=26.2.2'
+FROM python:3.14.10-slim-trixie AS python-base
 
 # First stage to build python wheel
 FROM python-base AS builder
@@ -41,8 +38,7 @@ ENV VIRTUAL_ENV=/opt/venv \
     PATH="/opt/venv/bin:$PATH"
 
 RUN python -m venv "$VIRTUAL_ENV" \
-    && pip install --no-cache-dir --upgrade 'pip>=26.2.2' \
-    && pip install --no-cache-dir -r /requirements.txt
+    pip install --no-cache-dir -r /requirements.txt
 
 # build ffmpeg
 FROM python-base AS ffmpeg-builder
