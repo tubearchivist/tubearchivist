@@ -540,12 +540,14 @@ textarea {
 
 .video-player .videojs-player-skin,
 .video-main .videojs-player-skin {
-  max-height: 80vh;
   width: 90%;
   max-width: 1500px;
   margin: 0 auto;
-  display: block;
   border-radius: 0px;
+}
+
+.video-player .videojs-player-skin {
+  max-height: 80vh;
 }
 
 .video-player .videojs-player-skin > video {
@@ -733,7 +735,6 @@ video:-webkit-full-screen {
 
 .player-stats {
   float: right;
-  display: flex;
   align-items: center;
   margin-top: 10px;
 }
@@ -952,9 +953,8 @@ video:-webkit-full-screen {
   background: rgba(0, 0, 0, 0.5);
 }
 
-.video-main:not(.theater-mode) video {
+.video-main:not(.theater-mode) .videojs-player-skin:not(:fullscreen) > video {
   max-height: 70vh;
-  margin-bottom: 1rem;
 }
 
 .video-info-watched {
