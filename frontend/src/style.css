@@ -482,6 +482,9 @@ textarea {
 
 /* video player */
 .player-wrapper {
+  --player-width: 90%;
+  --player-max-width: 1500px;
+  --player-max-height: 80vh;
   background-color: var(--highlight-bg);
 }
 
@@ -500,19 +503,15 @@ textarea {
 }
 
 .video-main.theater-mode {
+  --player-max-height: 95vh;
+  --player-max-width: 95vw;
+  --player-width: 100%;
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0;
-}
-
-.video-main.theater-mode .videojs-player-skin {
-  max-height: 95vh;
-  max-width: 95vw;
-  width: 100%;
-  height: 100%;
 }
 
 .video-player {
@@ -538,19 +537,22 @@ textarea {
   margin: auto;
 }
 
-.video-player .videojs-player-skin,
-.video-main .videojs-player-skin {
-  width: 90%;
-  max-width: 1500px;
+.videojs-player-skin {
+  width: var(--player-width);
+  max-width: var(--player-max-width);
+  max-height: var(--player-max-height);
   margin: 0 auto;
   border-radius: 0px;
 }
 
-.video-player .videojs-player-skin {
-  max-height: 80vh;
+.videojs-player-skin:fullscreen {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
 }
 
-.video-player .videojs-player-skin > video {
+.videojs-player-skin > video {
   max-height: inherit;
 }
 
@@ -924,6 +926,7 @@ video:-webkit-full-screen {
 
 /* video page */
 .video-main {
+  --player-max-height: 70vh;
   margin: 1rem 0;
   position: relative; /* needed for modal */
 }
@@ -951,10 +954,6 @@ video:-webkit-full-screen {
 .video-modal-form {
   margin: auto;
   background: rgba(0, 0, 0, 0.5);
-}
-
-.video-main:not(.theater-mode) .videojs-player-skin:not(:fullscreen) > video {
-  max-height: 70vh;
 }
 
 .video-info-watched {
