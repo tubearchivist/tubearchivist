@@ -13,10 +13,16 @@ import {
 import formatTime from '../functions/formatTime';
 import { useSearchParams } from 'react-router-dom';
 import getApiUrl from '../configuration/getApiUrl';
-import { useKeyPress } from '../functions/useKeypressHook';
 import { VideoResponseType } from '../api/loader/loadVideoById';
-import { useCreateTextTrack } from '@videojs/react';
 import {
+  Hotkey,
+  StatusIndicator,
+  useCreateTextTrack,
+  useHotkey,
+  type UseHotkeyOptions,
+} from '@videojs/react';
+import {
+  usePlayer,
   Video as VideoJsVideo,
   VideoPlayer as VideoJsPlayer,
   VideoSkin,
@@ -25,6 +31,16 @@ import '@videojs/react/video/skin.css';
 import { AppSettingsConfigType } from '../api/loader/loadAppsettingsConfig';
 
 const VIDEO_PLAYBACK_SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3];
+
+const CustomHotkey = (props: Pick<UseHotkeyOptions, 'keys' | 'onActivate' | 'action'>) => {
+  useHotkey({ ...props, target: 'document', repeatable: false });
+  return null;
+};
+
+const PlaybackSpeed = () => {
+  const speed = usePlayer(state => state.playbackRate);
+  return <>{speed}x</>;
+};
 
 type VideoTag = SyntheticEvent<HTMLVideoElement, Event>;
 
@@ -171,18 +187,9 @@ const VideoPlayer = ({
 
   const volumeFromStorage = Number(localStorage.getItem('playerVolume') ?? 1);
   const playBackSpeedFromStorage = Number(localStorage.getItem('playerSpeed') || 1);
-  const playBackSpeedIndex =
-    VIDEO_PLAYBACK_SPEEDS.indexOf(playBackSpeedFromStorage) !== -1
-      ? VIDEO_PLAYBACK_SPEEDS.indexOf(playBackSpeedFromStorage)
-      : 3;
 
   const [skippedSegments, setSkippedSegments] = useState<SponsorSegmentsSkippedType>({});
-  const [isMuted, setIsMuted] = useState(false);
-  const [playbackSpeedIndex, setPlaybackSpeedIndex] = useState(playBackSpeedIndex);
-  const [lastSubtitleTack, setLastSubtitleTack] = useState(0);
   const [showHelpDialog, setShowHelpDialog] = useState(false);
-  const [showInfoDialog, setShowInfoDialog] = useState(false);
-  const [infoDialogContent, setInfoDialogContent] = useState('');
   const [isTheaterMode, setIsTheaterMode] = useState(false);
 
   const videoId = video.youtube_id;
@@ -198,164 +205,20 @@ const VideoPlayer = ({
     videoSrcProgress = searchParamVideoProgress;
   }
 
-  const infoDialog = (content: string) => {
-    setInfoDialogContent(content);
-    setShowInfoDialog(true);
-
-    setTimeout(() => {
-      setShowInfoDialog(false);
-      setInfoDialogContent('');
-    }, 500);
+  const resetSpeed = () => {
+    if (videoRef.current) videoRef.current.playbackRate = 1;
   };
 
-  useKeyPress('m', () => {
-    setIsMuted(current => !current);
-  });
-
-  useKeyPress('p', () => {
-    if (videoRef.current?.paused) {
-      videoRef.current.play();
-    } else {
-      videoRef.current?.pause();
+  const toggleHelp = () => {
+    setShowHelpDialog(!showHelpDialog);
+    if (!showHelpDialog) {
+      setTimeout(() => setShowHelpDialog(false), 3000);
     }
-  });
+  };
 
-  useKeyPress('>', () => {
-    const newSpeed = playbackSpeedIndex + 1;
-
-    if (videoRef.current && VIDEO_PLAYBACK_SPEEDS[newSpeed]) {
-      const speed = VIDEO_PLAYBACK_SPEEDS[newSpeed];
-      videoRef.current.playbackRate = speed;
-
-      setPlaybackSpeedIndex(newSpeed);
-      infoDialog(`${speed}x`);
-    }
-  });
-
-  useKeyPress('<', () => {
-    const newSpeedIndex = playbackSpeedIndex - 1;
-
-    if (videoRef.current && VIDEO_PLAYBACK_SPEEDS[newSpeedIndex]) {
-      const speed = VIDEO_PLAYBACK_SPEEDS[newSpeedIndex];
-      videoRef.current.playbackRate = speed;
-
-      setPlaybackSpeedIndex(newSpeedIndex);
-      infoDialog(`${speed}x`);
-    }
-  });
-
-  useKeyPress('=', () => {
-    const newSpeedIndex = 3;
-
-    if (videoRef.current && VIDEO_PLAYBACK_SPEEDS[newSpeedIndex]) {
-      const speed = VIDEO_PLAYBACK_SPEEDS[newSpeedIndex];
-      videoRef.current.playbackRate = speed;
-
-      setPlaybackSpeedIndex(newSpeedIndex);
-      infoDialog(`${speed}x`);
-    }
-  });
-
-  useKeyPress('f', () => {
-    if (videoRef.current && videoRef.current.requestFullscreen && !document.fullscreenElement) {
-      videoRef.current.requestFullscreen().catch(e => {
-        console.error(e);
-        infoDialog('Unable to enter fullscreen');
-      });
-    } else {
-      document.exitFullscreen().catch(e => {
-        console.error(e);
-        infoDialog('Unable to exit fullscreen');
-      });
-    }
-  });
-
-  useKeyPress('c', () => {
-    if (!videoRef.current) {
-      return;
-    }
-
-    // don't toggle storyboard here
-    const tracks = [...videoRef.current.textTracks].filter(
-      track => track.kind === 'subtitles' || track.kind === 'captions',
-    );
-
-    if (tracks.length === 0) {
-      return;
-    }
-
-    const lastIndex = tracks.findIndex(x => x.mode === 'showing');
-    const active = tracks[lastIndex];
-
-    if (!active && lastSubtitleTack !== 0) {
-      tracks[lastSubtitleTack - 1].mode = 'showing';
-    } else if (active) {
-      active.mode = 'hidden';
-
-      setLastSubtitleTack(lastIndex + 1);
-    }
-  });
-
-  useKeyPress('ArrowLeft', () => {
-    const currentCurrentTime = videoRef.current?.currentTime;
-
-    if (currentCurrentTime !== undefined && videoRef.current) {
-      infoDialog('- 5 seconds');
-      videoRef.current.currentTime = currentCurrentTime - 5;
-    }
-  });
-
-  useKeyPress('ArrowRight', () => {
-    const currentCurrentTime = videoRef.current?.currentTime;
-
-    if (currentCurrentTime !== undefined && videoRef.current) {
-      infoDialog('+ 5 seconds');
-      videoRef.current.currentTime = currentCurrentTime + 5;
-    }
-  });
-
-  useKeyPress('?', () => {
-    setShowHelpDialog(current => {
-      const next = !current;
-
-      if (next) {
-        setTimeout(() => {
-          setShowHelpDialog(false);
-        }, 3000);
-      }
-
-      return next;
-    });
-  });
-
-  useKeyPress('t', () => {
-    if (embed) {
-      return;
-    }
-
-    setIsTheaterMode(current => {
-      const next = !current;
-      infoDialog(next ? 'Theater mode' : 'Normal mode');
-
-      return next;
-    });
-  });
-
-  useKeyPress('Escape', () => {
-    if (embed) {
-      return;
-    }
-
-    setIsTheaterMode(current => {
-      if (!current) {
-        return current;
-      }
-
-      infoDialog('Normal mode');
-
-      return false;
-    });
-  });
+  const toggleTheaterMode = () => {
+    setIsTheaterMode(!isTheaterMode);
+  };
 
   const handleVideoEnd =
     (
@@ -397,11 +260,33 @@ const VideoPlayer = ({
         className={embed ? '' : `player-wrapper ${isTheaterMode ? 'theater-mode' : ''}`}
       >
         <div className={embed ? '' : `video-main ${isTheaterMode ? 'theater-mode' : ''}`}>
-          <VideoJsPlayer poster={`${getApiUrl()}${videoThumbUrl}`}>
+          <VideoJsPlayer
+            poster={`${getApiUrl()}${videoThumbUrl}`}
+            defaultPlaybackRates={VIDEO_PLAYBACK_SPEEDS}
+          >
             {video.chapters && video.chapters.length > 0 && (
               <Chapters key={videoId} chapters={video.chapters} />
             )}
             <VideoSkin className="videojs-player-skin">
+              <CustomHotkey keys="=" action="resetSpeed" onActivate={resetSpeed} />
+              <CustomHotkey keys="?" onActivate={toggleHelp} />
+              {!embed && (
+                <CustomHotkey keys="t" action="toggleTheater" onActivate={toggleTheaterMode} />
+              )}
+              {isTheaterMode && (
+                <CustomHotkey keys="Escape" action="toggleTheater" onActivate={toggleTheaterMode} />
+              )}
+              <Hotkey keys="f" action="toggleFullscreen" target="document" />
+              <Hotkey keys="p" action="togglePaused" target="document" />
+              <Hotkey keys="m" action="toggleMuted" target="document" />
+              <Hotkey keys="c" action="toggleSubtitles" target="document" />
+              <Hotkey keys=">" action="speedUp" target="document" />
+              <Hotkey keys="<" action="speedDown" target="document" />
+              {/* Player bindings precede the skin's 10-second defaults when focused. */}
+              <Hotkey keys="ArrowLeft" action="seekStep" value={-5} />
+              <Hotkey keys="ArrowRight" action="seekStep" value={5} />
+              <Hotkey keys="ArrowLeft" action="seekStep" value={-5} target="document" />
+              <Hotkey keys="ArrowRight" action="seekStep" value={5} target="document" />
               <VideoJsVideo
                 ref={videoRef}
                 key={`${getApiUrl()}${videoUrl}`}
@@ -436,16 +321,10 @@ const VideoPlayer = ({
                   });
                 }}
                 onEnded={handleVideoEnd(videoId, watched)}
-                onKeyDown={e => {
-                  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-                    e.preventDefault();
-                  }
-                }}
                 autoPlay={autoplay}
                 width="100%"
                 playsInline
                 id="video-item"
-                muted={isMuted}
                 crossOrigin="use-credentials"
               >
                 <source
@@ -463,6 +342,28 @@ const VideoPlayer = ({
                   />
                 )}
               </VideoJsVideo>
+              <div className="video-status-indicators" role="status">
+                <StatusIndicator.Root
+                  className="media-indicator"
+                  actions={['speedUp', 'speedDown', 'resetSpeed', 'toggleTheater']}
+                  deriveCustomStatus={({ action }) => {
+                    if (action === 'toggleTheater') {
+                      const label = isTheaterMode ? 'Normal mode' : 'Theater mode';
+                      return { status: 'theater', label, value: null };
+                    }
+                    return { status: 'speed', label: 'Playback speed', value: null };
+                  }}
+                >
+                  <StatusIndicator.Value
+                    className="media-indicator-content"
+                    render={(props, state) => (
+                      <span {...props}>
+                        {state.status === 'speed' ? <PlaybackSpeed /> : state.label}
+                      </span>
+                    )}
+                  />
+                </StatusIndicator.Root>
+              </div>
             </VideoSkin>
           </VideoJsPlayer>
         </div>
@@ -531,10 +432,6 @@ const VideoPlayer = ({
             <button>Close</button>
           </form>
         </div>
-      </dialog>
-
-      <dialog className="video-modal" open={showInfoDialog}>
-        <div className="video-modal-text">{infoDialogContent}</div>
       </dialog>
 
       <div className="sponsorblock" id="sponsorblock">

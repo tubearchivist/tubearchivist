@@ -102,6 +102,7 @@ class WatchedDataSerializer(serializers.Serializer):
 
     id = serializers.CharField()
     is_watched = serializers.BooleanField()
+    watched_date = serializers.IntegerField(required=False, allow_null=True)
 
 
 class RefreshQuerySerializer(serializers.Serializer):

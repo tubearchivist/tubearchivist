@@ -13,11 +13,21 @@ from common.src.urlparser import Parser
 class WatchState:
     """handle watched checkbox for videos and channels"""
 
-    def __init__(self, youtube_id: str, is_watched: bool, user_id: int):
+    def __init__(
+        self,
+        youtube_id: str,
+        is_watched: bool,
+        user_id: int,
+        watched_date: int | None = None,
+    ):
         self.youtube_id = youtube_id
         self.is_watched = is_watched
         self.user_id = user_id
-        self.stamp = int(datetime.now().timestamp())
+        self.stamp = (
+            watched_date
+            if watched_date is not None
+            else int(datetime.now().timestamp())
+        )
         self.pipeline = f"_ingest/pipeline/watch_{youtube_id}"
 
     def change(self):
